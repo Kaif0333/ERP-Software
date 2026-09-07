@@ -194,12 +194,28 @@ function sqliteDriver() {
 
 function postgresDriver() {
   const { Pool } = require('pg');
+  /* Managed providers inject the connection under different names, and every
+     one of them refuses a plaintext connection. Anything that is not
+     localhost therefore gets TLS unless PGSSL is explicitly turned off. */
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL ||
+    process.env.POSTGRES_URL_NON_POOLING || '';
+  const host = process.env.PGHOST || '';
+  const isLocal = /^(localhost|127\.0\.0\.1|::1|db)$/.test(host) ||
+    /@(localhost|127\.0\.0\.1|\[::1\]|db)[:/]/.test(url);
+  const wantSsl = process.env.PGSSL === 'require' ||
+    (process.env.PGSSL !== 'disable' && (url ? !isLocal : !isLocal && !!host));
+
   const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-    host: process.env.PGHOST, port: Number(process.env.PGPORT || 5432),
-    user: process.env.PGUSER, password: process.env.PGPASSWORD,
-    database: process.env.PGDATABASE,
-    max: Number(process.env.PG_POOL_MAX || 10),
+    connectionString: url || undefined,
+    host: url ? undefined : (host || undefined),
+    port: url ? undefined : Number(process.env.PGPORT || 5432),
+    user: url ? undefined : process.env.PGUSER,
+    password: url ? undefined : process.env.PGPASSWORD,
+    database: url ? undefined : process.env.PGDATABASE,
+    ssl: wantSsl ? { rejectUnauthorized: false } : false,
+    /* a serverless instance handles one request at a time, so a wide pool
+       only burns the provider's connection allowance */
+    max: Number(process.env.PG_POOL_MAX || (process.env.VERCEL ? 1 : 10)),
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 8_000,
   });
@@ -213,7 +229,10 @@ function postgresDriver() {
   });
   return {
     name: 'postgres',
-    location: (process.env.PGHOST || 'localhost') + '/' + (process.env.PGDATABASE || 'ritco'),
+    location: (function () {
+      if (!url) return (process.env.PGHOST || 'localhost') + '/' + (process.env.PGDATABASE || 'ritco');
+      try { const u = new URL(url); return u.hostname + u.pathname; } catch (e) { return 'postgres'; }
+    })(),
     async exec(sql) { await pool.query(sql); },
     async query(sql, params = []) { return (await pool.query(toPg(sql), params)).rows; },
     async get(sql, params = []) { return (await pool.query(toPg(sql), params)).rows[0] || null; },

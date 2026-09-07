@@ -1,0 +1,10 @@
+# Deployment only needs the application. Everything below is local tooling.
+server/data/
+*.db
+*.db-shm
+*.db-wal
+*.log
+.git/
+.vscode/
+docker-compose.yml
+render.yaml

@@ -806,7 +806,7 @@ route('POST', '/api/actions/reset', async (req, res, ctx) => {
 }, { auth: true, csrf: true });
 
 /* ─────────────────────────── server ─────────────────────────── */
-const server = http.createServer(async (req, res) => {
+const handler = async (req, res) => {
   const started = Date.now();
   const rid = crypto.randomBytes(6).toString('hex');
   req.__ip = TRUST_PROXY
@@ -843,22 +843,38 @@ const server = http.createServer(async (req, res) => {
     log('error', 'unhandled', { rid: rid, ref: ref, p: pathname, err: String((e && e.stack) || e) });
     fail(res, 500, 'internal error', { ref: ref });
   }
-});
+};
 
+const server = http.createServer(handler);
 server.headersTimeout = 20000;
 server.requestTimeout = 30000;
 
-(async function start() {
+/* Bringing the database up is separate from opening a port, so the same
+   application can run behind a serverless platform that never calls listen.
+   The promise is memoised: a warm instance pays this cost once. */
+let readyPromise = null;
+function ready() {
+  if (!readyPromise) {
+    readyPromise = (async function boot() {
+      await S.migrate();
+      const fresh = await S.seed();
+      let specs = null;
+      try {
+        const src = fs.readFileSync(path.join(ROOT, 'assets/js/data/screens.js'), 'utf8');
+        specs = JSON.parse(src.slice(src.indexOf('window.SCREENS =') + 16).replace(/;\s*$/, ''));
+      } catch (e) { log('warn', 'screen specifications unavailable', { err: e.message }); }
+      SCREEN_SPECS = specs;
+      if (specs) await S.loadScreens(specs);
+      return { fresh: fresh, screens: specs ? specs.length : 0 };
+    })().catch(e => { readyPromise = null; throw e; });
+  }
+  return readyPromise;
+}
+
+async function start() {
   try {
-    await S.migrate();
-    const fresh = await S.seed();
-    let specs = null;
-    try {
-      const src = fs.readFileSync(path.join(ROOT, 'assets/js/data/screens.js'), 'utf8');
-      specs = JSON.parse(src.slice(src.indexOf('window.SCREENS =') + 16).replace(/;\s*$/, ''));
-    } catch (e) { log('warn', 'screen specifications unavailable', { err: e.message }); }
-    SCREEN_SPECS = specs;
-    if (specs) await S.loadScreens(specs);
+    const { fresh, screens } = await ready();
+    const specs = { length: screens };
 
     server.listen(PORT, HOST, () => {
       log('info', 'listening', { driver: S.DRIVER, at: S.LOCATION, port: PORT, seeded: fresh, screens: specs ? specs.length : 0 });
@@ -872,7 +888,10 @@ server.requestTimeout = 30000;
     log('error', 'failed to start', { err: String((e && e.stack) || e) });
     process.exit(1);
   }
-})();
+}
+
+/* Only take a port when this file is the program being run. */
+if (require.main === module) start();
 
 let closing = false;
 function shutdown(sig) {
@@ -885,4 +904,4 @@ process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('unhandledRejection', r => log('error', 'unhandledRejection', { err: String(r) }));
 
-module.exports = { server: server };
+module.exports = { server: server, handler: handler, ready: ready, start: start };
