@@ -430,19 +430,40 @@ async function seed() {
 }
 
 /** Load the presentation layer and rebuild invoices from it. */
+/**
+ * Insert many rows in one statement. Splits into chunks so the parameter
+ * count stays well inside what either driver will accept.
+ *
+ *   t        an open transaction
+ *   table    'screens(id,mod,ord,spec)'
+ *   cols     number of columns per row
+ *   rows     array of parameter arrays
+ */
+async function insertMany(t, table, cols, rows) {
+  if (!rows.length) return;
+  const perStatement = Math.max(1, Math.floor(800 / cols));
+  const tuple = '(' + new Array(cols).fill('?').join(',') + ')';
+  for (let i = 0; i < rows.length; i += perStatement) {
+    const chunk = rows.slice(i, i + perStatement);
+    const sql = 'INSERT INTO ' + table + ' VALUES ' + new Array(chunk.length).fill(tuple).join(',');
+    const params = [];
+    for (const r of chunk) for (const v of r) params.push(v);
+    await t.run(sql, params);
+  }
+}
+
 async function loadScreens(specs) {
   if (!specs || !specs.length) return 0;
   await store.tx(async t => {
     await t.run('DELETE FROM invoice_lines', []);
     await t.run('DELETE FROM invoices', []);
     await t.run('DELETE FROM screens', []);
-    for (let i = 0; i < specs.length; i++) {
-      const s = specs[i];
-      await t.run('INSERT INTO screens(id,mod,ord,spec) VALUES(?,?,?,?)', [s.id, s.mod || '', i, JSON.stringify(s)]);
-    }
+    await insertMany(t, 'screens(id,mod,ord,spec)', 4,
+      specs.map((s, i) => [s.id, s.mod || '', i, JSON.stringify(s)]));
     const custRows = await t.query('SELECT id, vat FROM customers', []);
     const byVat = {}; custRows.forEach(r => { byVat[r.vat] = r.id; });
     const egsFor = { E01: 'EGS-RUH-BO1', E02: 'EGS-JED-BO1', E03: 'EGS-DMM-BO1' };
+    const lineRows = [];
 
     for (const s of specs) {
       const blocks = s.blocks || [];
@@ -461,16 +482,16 @@ async function loadScreens(specs) {
             v.currency || 'SAR', 15, v.net || 0, v.vatAmount || 0, v.total || 0,
             v.uuid || null, null, v.pih || null, v.invoiceHash || null,
             'signed', null, 1, new Date().toISOString()]);
-        const lines = v.lines || [];
-        for (let li = 0; li < lines.length; li++) {
-          const l = lines[li];
-          await t.run(`INSERT INTO invoice_lines(invoice_id,line_no,description,description_ar,qty,uom,unit_price,net,vat,total)
-                       VALUES(?,?,?,?,?,?,?,?,?,?)`,
-            [id, li + 1, l.desc || '', l.descAr || '', Number(l.qty) || 0, l.uom || '',
-              Number(l.unit) || 0, Number(l.net) || 0, Number(l.vat) || 0, Number(l.total) || 0]);
-        }
+        (v.lines || []).forEach((l, li) => {
+          lineRows.push([id, li + 1, l.desc || '', l.descAr || '', Number(l.qty) || 0, l.uom || '',
+            Number(l.unit) || 0, Number(l.net) || 0, Number(l.vat) || 0, Number(l.total) || 0]);
+        });
       }
     }
+
+    await insertMany(t,
+      'invoice_lines(invoice_id,line_no,description,description_ar,qty,uom,unit_price,net,vat,total)',
+      10, lineRows);
   });
   return specs.length;
 }
