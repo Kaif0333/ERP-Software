@@ -293,6 +293,35 @@ const USERS = [
   ['noufh', 'Nouf Al-Harbi', 'نوف الحربي', 'accountant', 'E01', 'Financial Accountant'],
 ];
 
+/* A fingerprint of the demonstration password, used only to notice that it has
+   changed. It is a digest of the value with a fixed label, never the value. */
+function pwFingerprint(pw) {
+  return crypto.createHash('sha256').update('ritco-demo-password:' + pw).digest('hex').slice(0, 32);
+}
+
+/**
+ * Bring every user's password into line with DEMO_PASSWORD.
+ * Returns the number of users rewritten — zero on the common path.
+ */
+async function syncPassword() {
+  const pw = process.env.DEMO_PASSWORD || 'demo1234';
+  const want = pwFingerprint(pw);
+  const row = await store.get('SELECT v FROM meta WHERE k = ?', ['pw_fingerprint']);
+  if (row && row.v === want) return 0;
+
+  const users = await store.query('SELECT id, pw_salt FROM users', []);
+  await store.tx(async t => {
+    for (const u of users) {
+      await t.run('UPDATE users SET pw_hash = ? WHERE id = ?', [hash(pw, u.pw_salt), u.id]);
+    }
+    /* every existing session was issued against the old password */
+    await t.run('DELETE FROM sessions', []);
+    if (row) await t.run('UPDATE meta SET v = ? WHERE k = ?', [want, 'pw_fingerprint']);
+    else await t.run('INSERT INTO meta(k,v) VALUES(?,?)', ['pw_fingerprint', want]);
+  });
+  return users.length;
+}
+
 async function seed() {
   if (await isSeeded()) return false;
   const now = new Date().toISOString();
@@ -393,6 +422,7 @@ async function seed() {
     await ins('INSERT INTO periods(entity_id,period,status,closed_by,closed_at) VALUES(?,?,?,?,?)',
       PERIODS.map(r => [r[0], r[1], r[2], null, null]));
 
+    await t.run('INSERT INTO meta(k,v) VALUES(?,?)', ['pw_fingerprint', pwFingerprint(pw)]);
     await t.run('INSERT INTO meta(k,v) VALUES(?,?)', ['seeded', now]);
     await t.run('INSERT INTO meta(k,v) VALUES(?,?)', ['period', 'Nov 2025']);
   });
@@ -446,7 +476,7 @@ async function loadScreens(specs) {
 }
 
 module.exports = {
-  store, migrate, seed, loadScreens, isSeeded,
+  store, migrate, seed, syncPassword, loadScreens, isSeeded,
   hash, newSalt, nextPih, num, numify,
   DRIVER: store.name, LOCATION: store.location, USERS,
 };

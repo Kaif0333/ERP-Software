@@ -53,13 +53,24 @@
           return '<button class="si-chip" type="button" data-u="' + Fmt.esc(r.username) + '">' +
             '<b>' + Fmt.esc(r.name) + '</b><span>' + Fmt.esc(r.role) + '</span></button>';
         }).join('');
+        /* Only offer the password when the deployment still uses the built-in
+           one. Where a real password has been set, filling it in would hand it
+           to anyone who opened the link. */
+        var openCreds = !!(rows[0] && rows[0].openCredentials);
         Array.prototype.forEach.call(host.querySelectorAll('[data-u]'), function (b) {
           b.addEventListener('click', function () {
             document.getElementById('si-user').value = b.getAttribute('data-u');
-            document.getElementById('si-pass').value = 'demo1234';
+            if (openCreds) document.getElementById('si-pass').value = 'demo1234';
             document.getElementById('si-pass').focus();
           });
         });
+        var hintEl = document.getElementById('si-hint');
+        if (hintEl) {
+          hintEl.textContent = openCreds
+            ? 'Pick an identity — the demonstration password is filled in for you.'
+            : 'Pick an identity, then type the password for this deployment.';
+          hintEl.hidden = false;
+        }
       }).catch(function () { });
     }
 

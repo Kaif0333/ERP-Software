@@ -586,3 +586,6 @@ body.tour-on .view{padding-bottom:96px}
 
 /* build fingerprint — proves which build the browser actually loaded */
 .sb-build{margin-top:9px;font:400 10px/1.5 var(--mono);letter-spacing:.04em;color:var(--ink-4);text-align:center;user-select:text}
+
+/* guidance under the sign-in identities */
+.si-hint{margin:2px 0 0;font-size:11.5px;color:var(--ink-3);text-align:center}

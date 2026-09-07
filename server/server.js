@@ -236,8 +236,14 @@ const MONEY = ['net', 'vat', 'total', 'unit_price', 'qty', 'vat_rate', 'amount',
 const fixNums = rows => (Array.isArray(rows) ? rows.map(r => S.numify(r, MONEY)) : S.numify(rows, MONEY));
 
 /* ═══════════ health ═══════════ */
+/* True only while the built-in demonstration password is still in use. The
+   sign-in screen uses it to decide whether it may fill the password box. The
+   password itself is never sent. */
+const OPEN_CREDENTIALS = !process.env.DEMO_PASSWORD || process.env.DEMO_PASSWORD === 'demo1234';
+
 route('GET', '/api/health', async (req, res) => {
-  ok(res, { status: 'ok', version: '1.0.0', driver: S.DRIVER, period: 'Nov 2025' });
+  ok(res, { status: 'ok', version: '1.0.0', driver: S.DRIVER, period: 'Nov 2025',
+    openCredentials: OPEN_CREDENTIALS });
 });
 
 route('GET', '/api/ready', async (req, res) => {
@@ -304,7 +310,9 @@ route('GET', '/api/session', async (req, res, ctx) => {
 });
 
 route('GET', '/api/users', async (req, res) => {
-  ok(res, await store.query('SELECT username, name, name_ar, role, title FROM users ORDER BY id', []));
+  const rows = await store.query('SELECT username, name, name_ar, role, title FROM users ORDER BY id', []);
+  rows.forEach(r => { r.openCredentials = OPEN_CREDENTIALS; });
+  ok(res, rows);
 });
 
 /* ═══════════ reference data ═══════════ */
@@ -858,6 +866,8 @@ function ready() {
     readyPromise = (async function boot() {
       await S.migrate();
       const fresh = await S.seed();
+      const rehashed = await S.syncPassword();
+      if (rehashed) log('info', 'demonstration password changed', { users: rehashed });
       let specs = null;
       try {
         const src = fs.readFileSync(path.join(ROOT, 'assets/js/data/screens.js'), 'utf8');
