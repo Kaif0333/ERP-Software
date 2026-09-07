@@ -8,6 +8,8 @@ budgeting, Zakat and government-portal screens inside the existing modules.
 
 **63 screens · 15 modules · 9 live actions · 8 calculators you drive yourself · a real database behind all of it.**
 
+**Live:** <https://erp-software-gules-eight.vercel.app>
+
 ---
 
 ## Two ways to run it
@@ -263,6 +265,30 @@ statement.
 ---
 
 ## Deploying it
+
+### Already deployed
+
+<https://erp-software-gules-eight.vercel.app> — pushed to Vercel and connected to
+this repository, so every push to `main` redeploys. It runs in static mode:
+all 63 screens, all nine live actions and the sandbox work, and the badge reads
+**Local dataset** because no database is attached yet.
+
+**To switch the backend on**, set one environment variable in the Vercel project
+and redeploy:
+
+```
+DATABASE_URL = postgres://user:password@host:5432/database
+```
+
+Any managed PostgreSQL works — Neon, Supabase, Railway, Render, RDS. TLS is
+enabled automatically for anything that is not localhost. On the first request
+the server migrates the schema, seeds the demonstration data and starts serving
+sign-in, the permission and segregation-of-duties refusals, and the audit log.
+Until then `/api/*` answers 503 with an explanation and the interface falls back
+to the bundled dataset rather than appearing broken.
+
+Use a database created for this demonstration. The schema is seeded on an empty
+database and is not something to point at a system that holds anything else.
 
 ### The quickest — a static site, no server
 
