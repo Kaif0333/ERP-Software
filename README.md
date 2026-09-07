@@ -266,7 +266,24 @@ statement.
 
 ## Deploying it
 
-### Already deployed
+### Already deployed — with its database
+
+<https://erp-software-ksa.vercel.app> runs against managed PostgreSQL, so the
+live site is the real thing: sign-in, six roles, segregation of duties enforced
+by the server, and the audit log. The top bar reads **Live · postgres**.
+
+The demonstration password is **not** the built-in one and is not in this
+repository. It is set as `DEMO_PASSWORD` in the Vercel project; change it there
+and redeploy, and every user's password changes with it. The sign-in screen
+still lists the identities but no longer fills the password in, because on a
+public URL that would hand control to anyone who opened the link.
+
+Before a client, sign in as the controller and use the reset action — it
+restores the opening state including amended invoices and closed periods.
+
+### Previously
+
+
 
 <https://erp-software-ksa.vercel.app> — pushed to Vercel and connected to
 this repository, so every push to `main` redeploys. It runs in static mode:
