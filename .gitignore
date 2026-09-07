@@ -1,0 +1,25 @@
+# Dependencies — restored with `npm ci`
+node_modules/
+
+# Runtime database. The server seeds itself on first start, so this is
+# generated state and must never be committed.
+server/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Local configuration. Copy .env.example instead.
+.env
+.env.local
+.env.*.local
+
+# Logs and process output
+*.log
+npm-debug.log*
+
+# Editor and OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

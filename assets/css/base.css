@@ -1,0 +1,202 @@
+/* ══════════════════════════════════════════════════════════════
+   RITCO Financial Suite — foundation
+   Identity: "Instrument". Ledger-dark ground, brass accent,
+   hairline structure, monospaced figures.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ---------- tokens : dark (primary identity) ---------- */
+:root,
+:root[data-theme="dark"] {
+  --bg-0:#0B0E0D;      /* page ground            */
+  --bg-1:#101413;      /* panel                  */
+  --bg-2:#151A19;      /* raised / row hover     */
+  --bg-3:#1A211F;      /* well / input           */
+  --bg-4:#212A27;      /* active chip            */
+  --line-0:#1A211F;    /* faintest separator     */
+  --line-1:#232C29;    /* standard hairline      */
+  --line-2:#2E3A36;    /* emphasised rule        */
+  --line-3:#3C4B46;    /* strong / focus rule    */
+
+  --ink-0:#ECEFED;     /* primary                */
+  --ink-1:#B4BEBA;     /* secondary              */
+  --ink-2:#7B8783;     /* tertiary               */
+  --ink-3:#556059;     /* quaternary             */
+
+  --brass:#C9A45C;     /* accent                 */
+  --brass-hi:#DFC08A;
+  --brass-dim:#7C6534;
+  --brass-wash:rgba(201,164,92,.10);
+  --brass-line:rgba(201,164,92,.30);
+
+  --pos:#4BB68D;  --pos-wash:rgba(75,182,141,.12); --pos-line:rgba(75,182,141,.30);
+  --neg:#DE7461;  --neg-wash:rgba(222,116,97,.12); --neg-line:rgba(222,116,97,.30);
+  --warn:#D9A441; --warn-wash:rgba(217,164,65,.12);--warn-line:rgba(217,164,65,.30);
+  --info:#6E9BC4; --info-wash:rgba(110,155,196,.12);--info-line:rgba(110,155,196,.30);
+  --mute-wash:rgba(180,190,186,.08);
+
+  --grid:rgba(236,239,237,.055);
+  --scrim:rgba(4,6,6,.66);
+  --shadow-1:0 1px 2px rgba(0,0,0,.4);
+  --shadow-2:0 8px 28px -8px rgba(0,0,0,.62), 0 2px 8px rgba(0,0,0,.36);
+  --shadow-3:0 26px 70px -18px rgba(0,0,0,.76), 0 4px 14px rgba(0,0,0,.42);
+  --inset-hi:inset 0 1px 0 rgba(255,255,255,.035);
+  color-scheme: dark;
+}
+
+/* ---------- tokens : light ---------- */
+:root[data-theme="light"] {
+  --bg-0:#F7F7F4;
+  --bg-1:#FFFFFF;
+  --bg-2:#F2F3F0;
+  --bg-3:#ECEEEA;
+  --bg-4:#E3E6E1;
+  --line-0:#EDEEEA;
+  --line-1:#E0E2DC;
+  --line-2:#CFD3CB;
+  --line-3:#B4BAB1;
+
+  --ink-0:#121716;
+  --ink-1:#3E4845;
+  --ink-2:#6B7671;
+  --ink-3:#939C97;
+
+  --brass:#8A6A22;
+  --brass-hi:#6E5417;
+  --brass-dim:#BFA76F;
+  --brass-wash:rgba(138,106,34,.09);
+  --brass-line:rgba(138,106,34,.26);
+
+  --pos:#1E7F5C;  --pos-wash:rgba(30,127,92,.10);  --pos-line:rgba(30,127,92,.26);
+  --neg:#B4432F;  --neg-wash:rgba(180,67,47,.10);  --neg-line:rgba(180,67,47,.26);
+  --warn:#8C6410; --warn-wash:rgba(140,100,16,.10);--warn-line:rgba(140,100,16,.26);
+  --info:#2F5F8C; --info-wash:rgba(47,95,140,.10); --info-line:rgba(47,95,140,.26);
+  --mute-wash:rgba(18,23,22,.055);
+
+  --grid:rgba(18,23,22,.07);
+  --scrim:rgba(28,32,30,.34);
+  --shadow-1:0 1px 2px rgba(18,23,22,.07);
+  --shadow-2:0 8px 26px -10px rgba(18,23,22,.20), 0 2px 6px rgba(18,23,22,.07);
+  --shadow-3:0 26px 64px -20px rgba(18,23,22,.28), 0 4px 12px rgba(18,23,22,.10);
+  --inset-hi:inset 0 1px 0 rgba(255,255,255,.7);
+  color-scheme: light;
+}
+
+/* ---------- metrics ---------- */
+:root{
+  --sb-w:246px;
+  --tb-h:58px;
+  --pad-x:30px;
+  --r-xs:3px; --r-sm:5px; --r-md:7px; --r-lg:10px;
+
+  --f-ui:"IBM Plex Sans","IBM Plex Sans Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --f-ar:"IBM Plex Sans Arabic","IBM Plex Sans","Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --f-display:"Instrument Serif",Georgia,"Times New Roman",serif;
+
+  --e-out:cubic-bezier(.16,.84,.44,1);
+  --e-inout:cubic-bezier(.65,0,.35,1);
+  --e-soft:cubic-bezier(.32,.72,0,1);
+  --e-snap:cubic-bezier(.2,.9,.3,1);
+}
+
+/* ---------- reset ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--bg-0);
+  color:var(--ink-0);
+  font-family:var(--f-ui);
+  font-size:13.5px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+  overflow:hidden;
+}
+h1,h2,h3,h4,h5,p,figure,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+[hidden]{display:none !important}
+::selection{background:var(--brass-line);color:var(--ink-0)}
+
+/* ---------- numerals ---------- */
+.mono,.num,td.num,.kpi-v,kbd{
+  font-family:var(--f-mono);
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum" 1,"zero" 1;
+  letter-spacing:-.012em;
+}
+.ar{font-family:var(--f-ar);direction:rtl;unicode-bidi:isolate}
+
+/* ---------- scrollbars ---------- */
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:6px;border:3px solid var(--bg-0)}
+*::-webkit-scrollbar-thumb:hover{background:var(--line-3)}
+*{scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+
+/* ---------- focus ---------- */
+:focus{outline:none}
+:focus-visible{
+  outline:2px solid var(--brass);
+  outline-offset:2px;
+  border-radius:var(--r-xs);
+}
+
+/* ---------- shared atoms ---------- */
+.eyebrow{
+  font-family:var(--f-mono);
+  font-size:10px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--ink-2);
+  font-weight:500;
+}
+.hair{height:1px;background:var(--line-1);border:0}
+
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  font-family:var(--f-mono);font-size:10.5px;font-weight:500;
+  letter-spacing:.045em;text-transform:uppercase;
+  padding:2.5px 7px;border-radius:var(--r-xs);
+  border:1px solid transparent;white-space:nowrap;line-height:1.35;
+}
+.badge.pos{background:var(--pos-wash);color:var(--pos);border-color:var(--pos-line)}
+.badge.neg{background:var(--neg-wash);color:var(--neg);border-color:var(--neg-line)}
+.badge.warn{background:var(--warn-wash);color:var(--warn);border-color:var(--warn-line)}
+.badge.info{background:var(--info-wash);color:var(--info);border-color:var(--info-line)}
+.badge.brass{background:var(--brass-wash);color:var(--brass);border-color:var(--brass-line)}
+.badge.muted{background:var(--mute-wash);color:var(--ink-2);border-color:var(--line-1)}
+
+.dot{width:6px;height:6px;border-radius:50%;background:var(--pos);flex:none;position:relative}
+.dot::after{
+  content:"";position:absolute;inset:-3px;border-radius:50%;
+  border:1px solid currentColor;opacity:.28;
+}
+
+.tnum{font-variant-numeric:tabular-nums}
+.pos{color:var(--pos)} .neg{color:var(--neg)}
+.warnc{color:var(--warn)} .infoc{color:var(--info)} .brassc{color:var(--brass)}
+.muted{color:var(--ink-2)}
+
+/* ---------- motion base ---------- */
+@keyframes riseIn{from{opacity:0;transform:translate3d(0,9px,0)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.975)}to{opacity:1;transform:none}}
+@keyframes drawIn{to{stroke-dashoffset:0}}
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(220%)}}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.35}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}

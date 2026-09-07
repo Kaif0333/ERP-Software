@@ -1,0 +1,53 @@
+# One-click deployment of the full stack on Render.
+#
+#   New  →  Blueprint  →  point it at this repository.
+#
+# This builds the Dockerfile, runs the app as an unprivileged user and health
+# checks /api/ready. It defaults to SQLite, which needs nothing else and
+# reseeds itself on every deploy — the right behaviour for a demonstration
+# that should look identical each time it is shown.
+#
+# To keep data between deploys, or to show PostgreSQL, uncomment the database
+# block and the four PG environment variables below.
+
+services:
+  - type: web
+    name: ritco-erp-demo
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/ready
+    autoDeploy: true
+    envVars:
+      - key: DB_DRIVER
+        value: sqlite
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: LOG_LEVEL
+        value: info
+      - key: SESSION_HOURS
+        value: "12"
+      # The sign-in password for every demonstration identity. Set your own
+      # in the Render dashboard rather than leaving the default.
+      - key: DEMO_PASSWORD
+        generateValue: false
+        sync: false
+
+      # ── PostgreSQL instead of SQLite ──────────────────────────────────
+      # - key: DB_DRIVER
+      #   value: postgres
+      # - key: PGHOST
+      #   fromDatabase: { name: ritco-db, property: host }
+      # - key: PGUSER
+      #   fromDatabase: { name: ritco-db, property: user }
+      # - key: PGPASSWORD
+      #   fromDatabase: { name: ritco-db, property: password }
+      # - key: PGDATABASE
+      #   fromDatabase: { name: ritco-db, property: database }
+
+# databases:
+#   - name: ritco-db
+#     plan: free
+#     postgresMajorVersion: "17"

@@ -1,0 +1,21 @@
+{
+  "name": "ritco-financial-suite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Integrated financial control for the Kingdom — IFRS/SOCPA, ZATCA Phase-2, GOSI and WPS.",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22.5" },
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node --experimental-sqlite server/server.js",
+    "start:pg": "cross-env-none DB_DRIVER=postgres node server/server.js",
+    "migrate": "node --experimental-sqlite server/migrate.js",
+    "seed": "node --experimental-sqlite server/migrate.js --seed",
+    "test:api": "node ../../test/api-test.js",
+    "docker:up": "docker compose up --build -d",
+    "docker:down": "docker compose down -v"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

@@ -1,0 +1,39 @@
+# One command to stand the whole thing up:  docker compose up --build -d
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ritco
+      POSTGRES_USER: ritco
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ritco_dev_only}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ritco -d ritco"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_DRIVER: postgres
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: ritco
+      PGUSER: ritco
+      PGPASSWORD: ${POSTGRES_PASSWORD:-ritco_dev_only}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-demo1234}
+      SESSION_HOURS: "12"
+      TRUST_PROXY: "1"
+      LOG_LEVEL: info
+    ports:
+      - "${APP_PORT:-4317}:4317"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
