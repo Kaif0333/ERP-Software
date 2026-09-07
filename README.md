@@ -8,7 +8,7 @@ budgeting, Zakat and government-portal screens inside the existing modules.
 
 **63 screens · 15 modules · 9 live actions · 8 calculators you drive yourself · a real database behind all of it.**
 
-**Live:** <https://erp-software-gules-eight.vercel.app>
+**Live:** <https://erp-software-ksa.vercel.app>
 
 ---
 
@@ -268,7 +268,7 @@ statement.
 
 ### Already deployed
 
-<https://erp-software-gules-eight.vercel.app> — pushed to Vercel and connected to
+<https://erp-software-ksa.vercel.app> — pushed to Vercel and connected to
 this repository, so every push to `main` redeploys. It runs in static mode:
 all 63 screens, all nine live actions and the sandbox work, and the badge reads
 **Local dataset** because no database is attached yet.
