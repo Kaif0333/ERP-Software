@@ -8,7 +8,7 @@ budgeting, Zakat and government-portal screens inside the existing modules.
 
 **63 screens · 15 modules · 9 live actions · 8 calculators you drive yourself · a real database behind all of it.**
 
-**Live:** <https://erp-software-ksa.vercel.app>
+**Live:** <https://erp-software-private.vercel.app>
 
 ---
 
