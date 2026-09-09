@@ -560,6 +560,9 @@ route('POST', '/api/actions/approve-pr', async (req, res, ctx) => {
 }, { auth: true, csrf: true });
 
 route('POST', '/api/actions/credit-check', async (req, res, ctx) => {
+  /* Running the credit gate is an order-to-cash action: sales runs it, the
+     controller and CFO may run it in review. Read-only roles are refused. */
+  if (!can(ctx.user, 'order') && !can(ctx.user, 'approve')) return fail(res, 403, 'your role cannot run a credit check');
   const body = await readJson(req);
   const id = String(body.documentId || 'SO-2025-1188');
   const d = fixNums(await store.get('SELECT * FROM documents WHERE id = ? AND doc_type = ?', [id, 'SO']));
